@@ -197,8 +197,9 @@ children.push(table([3400, 6680], ['Report detail', 'Value'], [
   ['Date of report', '31 July 2026'],
   ['Site crawl analysed', '26 July 2026 — 452 URLs crawled'],
   ['Scope', 'biglysales.com and all subdomains (app., payment., www.)'],
-  ['Data sources', 'Ahrefs Site Audit, Ahrefs Site Explorer, Google Search Console'],
-  ['Overall crawl health score', '92 / 100 (Ahrefs)'],
+  ['Data sources', 'Ahrefs Site Audit, Ahrefs Site Explorer, Google Search Console, Google PageSpeed Insights'],
+  ['Crawl health score', '92 / 100 (Ahrefs)'],
+  ['PageSpeed performance score', '76 mobile  /  84 desktop  (Lighthouse, 31 July 2026)'],
   [{ text: 'Overall business verdict', bold: true }, { text: 'Urgent action required — see Section 2', bold: true, color: RED }],
 ]));
 
@@ -206,9 +207,10 @@ children.push(SPACER(400));
 children.push(callout(
   'The single most important thing in this report',
   [
-    'The website itself is technically sound — but it has lost 99% of its visibility in Google search over the past 18 months.',
+    'The website is well built and its server is fast — but it has lost 99% of its visibility in Google search over the past 18 months.',
     'Google impressions fell from 650,942 per month (January 2025) to 3,957 per month (April 2026).',
     'The evidence shows pages were removed from Google\'s index rather than out-ranked by competitors. This is recoverable, but the cause must be confirmed in Google Search Console this week.',
+    'Everything else in this report — including a mobile page-speed failure worth fixing — is secondary to that.',
   ],
   RED, 'FEF2F2'
 ));
@@ -220,13 +222,14 @@ children.push(H1('Contents'));
 children.push(P('1.  How this audit was carried out (and its limits)'));
 children.push(P('2.  Critical finding: collapse in Google visibility'));
 children.push(P('3.  High priority: technical faults that remove pages from Google'));
-children.push(P('4.  Medium priority: site speed'));
+children.push(P('4.  Medium priority: site speed and Core Web Vitals'));
 children.push(P('5.  Medium priority: internal links and crawl efficiency'));
 children.push(P('6.  Medium priority: page titles, descriptions and headings'));
-children.push(P('7.  Low priority: social sharing previews'));
-children.push(P('8.  Low priority: external links and minor items'));
-children.push(P('9.  What could not be checked, and how to enable it'));
-children.push(P('10. Prioritised action plan'));
+children.push(P('7.  Medium priority: accessibility'));
+children.push(P('8.  Low priority: social sharing previews'));
+children.push(P('9.  Low priority: external links, security hardening and minor items'));
+children.push(P('10. What could not be checked, and how to enable it'));
+children.push(P('11. Prioritised action plan'));
 
 children.push(SPACER(300));
 children.push(H2('Issue summary at a glance'));
@@ -238,14 +241,18 @@ children.push(table([2100, 5480, 1250, 1250], ['Severity', 'Area', 'Issues', 'Se
   [pill('HIGH'), 'Broken pages (404 errors)', { text: '10', align: AlignmentType.CENTER }, { text: '3.3', align: AlignmentType.CENTER }],
   [pill('HIGH'), 'Indexable pages missing from the sitemap', { text: '49', align: AlignmentType.CENTER }, { text: '3.4', align: AlignmentType.CENTER }],
   [pill('MEDIUM'), 'Pages with no internal links pointing to them', { text: '8', align: AlignmentType.CENTER }, { text: '3.5', align: AlignmentType.CENTER }],
-  [pill('MEDIUM'), 'Very slow pages (11–13 second response)', { text: '2', align: AlignmentType.CENTER }, { text: '4', align: AlignmentType.CENTER }],
+  [pill('MEDIUM'), 'Mobile fails Core Web Vitals (LCP 4.7 s, CLS 0.11)', { text: '2 metrics', align: AlignmentType.CENTER }, { text: '4.3', align: AlignmentType.CENTER }],
+  [pill('MEDIUM'), 'Render-blocking resources and unused CSS / JavaScript', { text: '4', align: AlignmentType.CENTER }, { text: '4.4', align: AlignmentType.CENTER }],
+  [pill('MEDIUM'), 'Very slow pages (11–13 second response)', { text: '2', align: AlignmentType.CENTER }, { text: '4.2', align: AlignmentType.CENTER }],
   [pill('MEDIUM'), 'Pages linking to redirects', { text: '157', align: AlignmentType.CENTER }, { text: '5', align: AlignmentType.CENTER }],
   [pill('MEDIUM'), 'Images with no alt text', { text: '175', align: AlignmentType.CENTER }, { text: '6.1', align: AlignmentType.CENTER }],
   [pill('MEDIUM'), 'Weak or missing meta descriptions', { text: '28', align: AlignmentType.CENTER }, { text: '6.2', align: AlignmentType.CENTER }],
   [pill('MEDIUM'), 'Title tag problems', { text: '7', align: AlignmentType.CENTER }, { text: '6.3', align: AlignmentType.CENTER }],
   [pill('MEDIUM'), 'Heading (H1) problems', { text: '7', align: AlignmentType.CENTER }, { text: '6.4', align: AlignmentType.CENTER }],
-  [pill('LOW'), 'Incomplete social sharing tags', { text: '49', align: AlignmentType.CENTER }, { text: '7', align: AlignmentType.CENTER }],
-  [pill('LOW'), 'Dead external links', { text: '8', align: AlignmentType.CENTER }, { text: '8.1', align: AlignmentType.CENTER }],
+  [pill('MEDIUM'), 'Accessibility failures (contrast, heading order, skip links)', { text: '3', align: AlignmentType.CENTER }, { text: '7', align: AlignmentType.CENTER }],
+  [pill('LOW'), 'Incomplete social sharing tags', { text: '49', align: AlignmentType.CENTER }, { text: '8', align: AlignmentType.CENTER }],
+  [pill('LOW'), 'Dead external links', { text: '8', align: AlignmentType.CENTER }, { text: '9.1', align: AlignmentType.CENTER }],
+  [pill('LOW'), 'Security hardening headers absent (CSP, COOP, Trusted Types)', { text: '3', align: AlignmentType.CENTER }, { text: '9.2', align: AlignmentType.CENTER }],
 ], { centerFrom: 2 }));
 
 children.push(new Paragraph({ children: [new PageBreak()] }));
@@ -258,15 +265,17 @@ children.push(H3('What the findings are based on'));
 children.push(RBULLET([['Ahrefs Site Audit crawl of 26 July 2026', { bold: true }], [' — a full crawl of 452 URLs across biglysales.com and its subdomains. This is the source for every technical fault, broken link, and metadata problem listed.']]));
 children.push(RBULLET([['Ahrefs Site Explorer', { bold: true }], [' — backlink profile, keyword rankings, and 26 months of organic traffic history.']]));
 children.push(RBULLET([['Google Search Console', { bold: true }], [' — real Google impression, click, and average-position data through April 2026. This is Google\'s own data, not an estimate, and it is what makes the Section 2 diagnosis reliable.']]));
+children.push(RBULLET([['Google PageSpeed Insights (Lighthouse)', { bold: true }], [' — mobile and desktop tests of the homepage run on 31 July 2026. This is the source for Section 4.3 onward, Section 7, and the security items in Section 9.2.']]));
 
 children.push(H3('What could not be tested', ORANGE));
-children.push(P('The environment used for this audit could not open a direct connection to biglysales.com — outbound web access was blocked by network policy. Everything below therefore comes from the crawl and analytics data above, not from loading pages live. As a result, the following were out of reach:'));
-children.push(BULLET('Visual design, layout, and how the site looks on mobile devices.'));
+children.push(P('The environment used for this audit could not open a direct connection to biglysales.com — outbound web access was blocked by network policy. Most findings therefore come from the crawl and analytics data above rather than from loading pages live. The following remain out of reach:'));
+children.push(BULLET('Visual design, layout, and how the site looks and behaves on real mobile devices.'));
 children.push(BULLET('Whether forms, buttons, and checkout actually work when clicked.'));
 children.push(BULLET('Spelling, grammar, and tone of the page copy (Ahrefs blocks page-text access because site ownership is not verified in the Ahrefs project).'));
-children.push(BULLET('Core Web Vitals and Google PageSpeed scores (the PageSpeed integration is switched off in the Ahrefs project, so every speed field came back empty).'));
-children.push(BULLET('Security headers, SSL configuration details, and accessibility beyond image alt text.'));
-children.push(P('Section 9 explains how to switch each of these on so a follow-up audit can cover them.'));
+children.push(BULLET('Real-user (field) Core Web Vitals. Google reports "No Data" for this site, meaning it does not receive enough traffic for Google to publish real-visitor performance data. Section 4 therefore uses laboratory measurements instead.'));
+children.push(BULLET('Full SSL and HTTP security header inspection. Lighthouse surfaced three hardening gaps (Section 9.2), but a complete review of certificates and headers was not possible.'));
+children.push(BULLET('Accessibility testing beyond what Lighthouse automates — roughly half of accessibility criteria require manual checking, and Lighthouse itself lists ten such items for this site.'));
+children.push(P('Section 10 explains how to close the remaining gaps so a follow-up audit can cover them.'));
 
 children.push(H3('One more caveat on timing'));
 children.push(P('The crawl is from 26 July 2026, five days before this report. Google Search Console data stops in April 2026 — there is no data for May, June, or July 2026. That gap is itself worth checking (Section 9).'));
@@ -423,14 +432,15 @@ children.push(P('Note the name /thank-you-2/ — the "-2" suffix suggests a dupl
 children.push(new Paragraph({ children: [new PageBreak()] }));
 
 // ---------- 4. SPEED ----------
-children.push(H1('4. Medium priority: site speed'));
-children.push(H2('4.1 The good news'));
-children.push(P('The homepage is fast. It responds in 90 milliseconds and finishes loading in 159 milliseconds — comfortably quick. Most pages measured are in the same healthy range.'));
+children.push(H1('4. Medium priority: site speed and Core Web Vitals'));
+children.push(H2('4.1 The server is fast'));
+children.push(P('The homepage server responds in 90 milliseconds and delivers its HTML in 159 milliseconds — comfortably quick. Most pages measured are in the same healthy range.'));
 children.push(table([5040, 2520, 2520], ['Homepage measure', 'Value', 'Assessment'], [
   ['Time to first byte', '90 ms', { text: 'Excellent', color: GREEN, bold: true }],
-  ['Total load time', '159 ms', { text: 'Excellent', color: GREEN, bold: true }],
+  ['HTML delivered in', '159 ms', { text: 'Excellent', color: GREEN, bold: true }],
   ['HTML size (uncompressed)', '259 KB', { text: 'Slightly heavy', color: AMBER }],
 ]));
+children.push(P('Hold on to that figure, because Section 4.3 shows the page still takes 4.7 seconds to render on mobile. The two facts are not in conflict — they locate the problem precisely.'));
 
 children.push(H2('4.2 Two pages are dangerously slow'));
 children.push(RP([['Severity: ', { bold: true }], ['MEDIUM', { bold: true, color: AMBER }]]));
@@ -442,8 +452,44 @@ children.push(table([5300, 1800, 1500, 1480], ['Page', 'Time to first byte', 'To
 children.push(SPACER(140));
 children.push(RP([['What to do: ', { bold: true }], ['the pages are tiny (20–29 KB), so this is not a content-weight issue. Ask your host to check slow query logs for these two URLs, and confirm page caching is applied to category archive pages. Both pages appear to be bypassing the cache.']]));
 
-children.push(H2('4.3 Core Web Vitals were not measured'));
-children.push(P('Google uses Core Web Vitals — loading speed, responsiveness, and visual stability as experienced by real visitors — as a ranking input. Every one of these fields came back empty because the PageSpeed Insights integration is switched off in the Ahrefs project. This is a genuine gap in the audit, not a clean result. Section 9 explains how to enable it.'));
+children.push(H2('4.3 Mobile fails Core Web Vitals; desktop passes'));
+children.push(RP([['Severity: ', { bold: true }], ['MEDIUM', { bold: true, color: AMBER }]]));
+children.push(P('Core Web Vitals are Google\'s three measures of real-world page experience: how fast the main content appears, how stable the layout is, and how quickly the page responds. They are a ranking input, and they strongly affect whether visitors stay.'));
+children.push(P('Google indexes and ranks using the mobile version of a site, so the mobile column below is the one that matters for search. It is failing.'));
+children.push(table([3180, 1700, 1700, 1800, 1700], ['Metric', 'Mobile', 'Desktop', 'Good is', 'Mobile verdict'], [
+  [{ text: 'Largest Contentful Paint', bold: true }, { text: '4.7 s', bold: true, color: RED }, '1.2 s', '≤ 2.5 s', { text: 'POOR', bold: true, color: RED, bg: 'FEE2E2' }],
+  [{ text: 'Cumulative Layout Shift', bold: true }, { text: '0.11', bold: true, color: AMBER }, '0.004', '≤ 0.10', { text: 'Needs work', bold: true, color: AMBER, bg: 'FEF3C7' }],
+  ['First Contentful Paint', { text: '2.4 s', color: AMBER }, '0.6 s', '≤ 1.8 s', { text: 'Needs work', color: AMBER }],
+  ['Speed Index', { text: '3.9 s', color: AMBER }, '1.1 s', '≤ 3.4 s', { text: 'Needs work', color: AMBER }],
+  ['Total Blocking Time', { text: '40 ms', color: GREEN }, { text: '320 ms', color: AMBER, bold: true }, '≤ 200 ms', { text: 'Good', color: GREEN }],
+  [{ text: 'Overall performance score', bold: true }, { text: '76', bold: true, color: AMBER }, { text: '84', bold: true, color: AMBER }, '90+', { text: '—', align: AlignmentType.CENTER }],
+], { centerFrom: 1 }));
+children.push(SPACER(160));
+children.push(P('Mobile Largest Contentful Paint at 4.7 seconds sits in Google\'s "poor" band — nearly four times the desktop figure. Together with a layout shift score above the 0.10 threshold, the mobile experience would not pass a Core Web Vitals assessment.'));
+children.push(P('Note the one metric where desktop is worse: Total Blocking Time of 320 ms against 40 ms on mobile. That is unusual and points to the desktop version loading substantially more JavaScript — confirmed in Section 4.4.'));
+
+children.push(H2('4.4 Where the mobile time is going'));
+children.push(P('This is the key insight, and it tells you where to spend effort. The server delivers the page in 159 milliseconds (Section 4.1), yet mobile takes 4.7 seconds to show its main content. The delay is almost entirely in what happens after the HTML arrives: stylesheets and scripts that block rendering.'));
+children.push(P('Lighthouse quantifies the opportunities. Ordered by payoff:'));
+children.push(table([700, 4200, 1900, 1900, 1380], ['#', 'Opportunity', 'Mobile saving', 'Desktop saving', 'Effort'], [
+  ['1', 'Eliminate render-blocking requests', { text: '1,010 ms', bold: true, color: RED }, '570 ms', 'Medium'],
+  ['2', 'Reduce unused JavaScript', '88 KiB', { text: '407 KiB', bold: true, color: RED }, 'Medium'],
+  ['3', 'Reduce unused CSS', '64 KiB', '64 KiB', 'Medium'],
+  ['4', 'Use efficient cache lifetimes', '33 KiB', '33 KiB', { text: 'Low', color: GREEN }],
+  ['5', 'Improve image delivery', '11 KiB', '11 KiB', { text: 'Low', color: GREEN }],
+  ['6', 'Fix font display', '10 ms', '10 ms', { text: 'Low', color: GREEN }],
+], { centerFrom: 2 }));
+children.push(SPACER(160));
+children.push(RP([['Start with render-blocking resources. ', { bold: true }], ['Recovering a full second on mobile is the largest single win available anywhere in this report\'s performance findings, and it improves First Contentful Paint and Largest Contentful Paint together. In practice: inline the small amount of CSS needed to paint the top of the page, load the rest asynchronously, and add "defer" to scripts that are not needed immediately.']]));
+children.push(P('Two further diagnostics appear on both form factors and are worth passing to a developer: a forced reflow (a script reads layout measurements mid-render, forcing the browser to recalculate) and a deep network dependency chain. Desktop also reports 1.9 seconds of JavaScript execution and 4.1 seconds of main-thread work, which is what produces its 320 ms blocking time.'));
+
+children.push(H2('4.5 The mobile layout shift'));
+children.push(P('Cumulative Layout Shift measures content jumping around as the page loads — the reason a visitor taps the wrong button. Desktop scores an excellent 0.004, but mobile scores 0.11, above the 0.10 threshold. Because desktop is clean, this is specific to the mobile layout.'));
+children.push(P('The usual causes, in order of likelihood: an image or embed without width and height attributes, so the browser cannot reserve space for it; a web font swapping in and re-flowing text; or a banner or notice inserted above existing content after load. Lighthouse\'s "Layout shift culprits" section names the specific element — expand it in the PageSpeed Insights report to confirm which applies.'));
+
+children.push(H2('4.6 Two caveats on these figures'));
+children.push(BULLET('These are laboratory measurements from a single test run of the homepage only. Lighthouse scores vary by several points between runs, so treat 76 and 84 as approximate. They do not cover the two very slow pages in Section 4.2, whose problem is server-side and would not appear in this test.'));
+children.push(BULLET('Google reports "No Data" for real-user performance on this site, meaning it does not receive enough traffic to generate field measurements. That absence is itself consistent with the traffic collapse in Section 2 — and it means these lab figures are currently the only performance data available.'));
 
 children.push(new Paragraph({ children: [new PageBreak()] }));
 
@@ -539,6 +585,7 @@ children.push(table([5040, 1400, 3640], ['Page', 'H1 count', 'Detail'], [
 ]));
 children.push(SPACER(140));
 children.push(RP([['What to do: ', { bold: true }], ['keep the first H1 on each page and demote the rest to H2. The five-H1 article is the clearest case: those are section headings and belong at H2.']]));
+children.push(RP([['Independently confirmed: ', { bold: true, color: GREEN }], ['Google Lighthouse separately flagged "heading elements are not in a sequentially-descending order" on the homepage (Section 7.1). Two different tools found the same structural problem by different means, which raises confidence that this is real and worth fixing. One correction improves both search clarity and screen-reader navigation.']]));
 
 children.push(H2('6.5 What is already correct'));
 children.push(P('Worth stating plainly, because it shows the foundations are sound:'));
@@ -550,8 +597,30 @@ children.push(BULLET('HTTPS is correctly enforced, and www.biglysales.com proper
 
 children.push(new Paragraph({ children: [new PageBreak()] }));
 
-// ---------- 7. SOCIAL ----------
-children.push(H1('7. Low priority: social sharing previews'));
+// ---------- 7. ACCESSIBILITY ----------
+children.push(H1('7. Medium priority: accessibility'));
+children.push(RP([['Severity: ', { bold: true }], ['MEDIUM', { bold: true, color: AMBER }]]));
+children.push(P('Google Lighthouse scores the homepage 94 out of 100 for accessibility — a good result with three genuine failures. Accessibility matters for three reasons: real users with visual or motor impairments are excluded by these faults, they carry legal exposure under the ADA and equivalent legislation, and several of them overlap with SEO.'));
+
+children.push(H2('7.1 The three failures'));
+children.push(table([2600, 4200, 3280], ['Issue', 'What it means', 'Who it affects'], [
+  [{ text: 'Insufficient colour contrast', bold: true }, 'Background and foreground colours do not meet the minimum contrast ratio. Usually light-grey body text, or text placed over a busy hero image.', 'Anyone with low vision, colour blindness, or reading on a phone in sunlight — a large share of visitors.'],
+  [{ text: 'Headings not in sequential order', bold: true }, 'Heading levels skip or repeat rather than descending in order. Confirms the multiple-H1 problem in Section 6.4.', 'Screen-reader users, who navigate by jumping between headings. Also affects how Google interprets page structure.'],
+  [{ text: 'Skip links are not focusable', bold: true }, 'The "skip to content" link cannot receive keyboard focus, so it does not work.', 'Keyboard-only and screen-reader users, who must otherwise tab through the entire navigation on every page.'],
+]));
+children.push(SPACER(160));
+children.push(RP([['What to do: ', { bold: true }], ['all three are contained, front-end fixes. Raise the text colour contrast to at least 4.5:1 for body text (a free contrast checker will confirm exact values), correct the heading order as already planned in Section 6.4, and make the skip link keyboard-focusable. Together these are perhaps two hours of work and would take the score close to 100.']]));
+
+children.push(H2('7.2 What is already correct'));
+children.push(BULLET('All heading elements contain content — no empty headings.'));
+children.push(BULLET('Twenty-four accessibility checks pass, and the image alt-text situation is a single template fix (Section 6.1) rather than a widespread editorial problem.'));
+children.push(BULLET('Video elements were checked for caption tracks. If the homepage video carries meaningful spoken content, confirm captions are present — this is one of the items Lighthouse cannot judge automatically.'));
+
+children.push(H2('7.3 An important limit on this score'));
+children.push(P('A 94 is not a clean bill of health. Automated tools can only test roughly half of the recognised accessibility criteria — Lighthouse itself lists ten additional items for this site that require a human to check, covering things like keyboard navigation order, focus visibility, and whether interactive elements are genuinely operable. If accessibility compliance matters to the business, a manual audit is the necessary next step; this section is a floor, not a ceiling.'));
+
+// ---------- 8. SOCIAL ----------
+children.push(H1('8. Low priority: social sharing previews'));
 children.push(RP([['Severity: ', { bold: true }], ['LOW', { bold: true, color: GREY }]]));
 children.push(P('Open Graph tags control how a link looks when shared on LinkedIn, Facebook, Slack, or WhatsApp. Where the image tag is missing, the link appears as a bare text row with no picture, which measurably reduces clicks.'));
 children.push(table([5040, 2520, 2520], ['Issue', 'Pages affected', 'Effect when shared'], [
@@ -563,10 +632,10 @@ children.push(SPACER(140));
 children.push(P('Affected pages are mainly the blog category pages, /affiliates/, /affiliate-login/, and /blog-news/. The tags are partly present — titles and URLs are set correctly — but the image is absent. The homepage is configured correctly and uses a large summary card, so the mechanism works; it simply is not applied elsewhere.'));
 children.push(RP([['What to do: ', { bold: true }], ['set a default fallback Open Graph image in your SEO plugin so any page without a specific image inherits a branded one. That is a single setting and resolves most of the 45.']]));
 
-// ---------- 8. MINOR ----------
-children.push(H1('8. Low priority: external links and minor items'));
+// ---------- 9. MINOR ----------
+children.push(H1('9. Low priority: external links, security hardening and minor items'));
 
-children.push(H2('8.1 Eight external links point to pages returning errors'));
+children.push(H2('9.1 Eight external links point to pages returning errors'));
 children.push(P('These outbound links appear to be broken. Note an important caveat: several of these domains routinely block automated crawlers, so some will work fine in a normal browser and are false positives. Each needs a manual click to confirm.'));
 children.push(table([6600, 3480], ['External link target', 'Assessment'], [
   ['elevenlabs.io/blog/ai-vs-traditional-call-centers-cost-comparison', 'Likely genuinely moved'],
@@ -579,22 +648,36 @@ children.push(table([6600, 3480], ['External link target', 'Assessment'], [
   ['rirealtors.org/…/Homebuyers_and_sellers_trend_2025.pdf', 'Likely genuinely moved (PDF)'],
 ]));
 
-children.push(H2('8.2 Other minor items'));
+children.push(H2('9.2 Three security hardening gaps'));
+children.push(P('Lighthouse scores the site 96 out of 100 for Best Practices and lists three security items. An important qualification: these are informational checks that do not affect the score and are not vulnerabilities in themselves. They are defence-in-depth measures — worth adding when convenient, not urgent.'));
+children.push(table([3400, 3400, 3280], ['Missing protection', 'What it would guard against', 'Priority'], [
+  ['Content Security Policy effective against XSS', 'Limits which scripts the browser will execute, reducing the damage if a malicious script is ever injected — for example through a compromised plugin.', { text: 'Low', color: GREY }],
+  ['Cross-Origin Opener Policy (COOP)', 'Stops other sites that open yours in a window from retaining a reference to it.', { text: 'Low', color: GREY }],
+  ['Trusted Types for DOM-based XSS', 'Prevents scripts writing unsafe content directly into the page.', { text: 'Low', color: GREY }],
+]));
+children.push(SPACER(140));
+children.push(P('For a WordPress site handling lead-generation forms, a Content Security Policy is the most worthwhile of the three, and most security plugins can add one. Apply it carefully: an overly strict policy can break analytics and embedded scripts.'));
+
+children.push(H2('9.3 Browser console errors'));
+children.push(P('Lighthouse reports that browser errors were logged to the console on the homepage. This is worth ten minutes of a developer\'s attention, because console errors occasionally indicate something functional failing quietly — a form handler, a tracking pixel, or a chat widget. Open the homepage in Chrome, press F12, and read the Console tab. It may be harmless third-party noise; it may be a broken conversion path. Given that this audit could not test whether forms actually submit, this is the closest available signal.'));
+
+children.push(H2('9.4 Other minor items'));
 children.push(BULLET('payment.biglysales.com blocks all crawling in its robots.txt. For a payment subdomain this is very likely deliberate — just confirm it is intended.'));
 children.push(BULLET('159 pages have not been submitted via IndexNow. With the indexation problems in Section 2, enabling IndexNow gives Bing and Yandex a faster signal when pages change. Minor, but nearly free.'));
-children.push(BULLET('Two pages were flagged for schema.org structured-data validation warnings. On inspection the sampled pages returned no actual validation errors, so this appears low-impact — worth a spot check in Google\'s Rich Results Test.'));
-children.push(BULLET('Ahrefs\' AI-content detection is switched off for most pages. The handful that were scanned came back "Low" or "Moderate". This is too small a sample to draw any conclusion about content quality — see Section 9.'));
+children.push(BULLET('Structured data was reported valid by Lighthouse, and the homepage carries rich, error-free schema markup. The two pages flagged by Ahrefs for schema validation warnings returned no actual errors on inspection, so this appears to be a non-issue — worth one spot check in Google\'s Rich Results Test.'));
+children.push(BULLET('Lighthouse scores the homepage 100 out of 100 for SEO. That is a meaningful result: it means on-page technical SEO is not what is suppressing this site, which supports the Section 2 conclusion that the cause lies in indexation or content quality rather than page-level optimisation.'));
+children.push(BULLET('Ahrefs\' AI-content detection is switched off for most pages. The handful that were scanned came back "Low" or "Moderate". This is too small a sample to draw any conclusion about content quality — see Section 10.'));
 
 children.push(new Paragraph({ children: [new PageBreak()] }));
 
 // ---------- 9. GAPS ----------
-children.push(H1('9. What could not be checked, and how to enable it'));
-children.push(P('Four data sources were unavailable. Each is worth switching on so the next audit is complete — and two of them bear directly on the Section 2 diagnosis.'));
-children.push(table([3000, 3540, 3540], ['Missing data', 'Why it was unavailable', 'How to enable it'], [
-  ['Core Web Vitals and PageSpeed scores', 'The PageSpeed Insights integration is disabled in the Ahrefs Site Audit project — all speed fields returned empty.', 'Turn on the PageSpeed Insights integration in the Ahrefs project settings and re-crawl. Requires a Google API key.'],
+children.push(H1('10. What could not be checked, and how to enable it'));
+children.push(P('Performance data, originally a gap in this audit, has since been supplied by PageSpeed Insights and is covered in Section 4. Four gaps remain.'));
+children.push(table([2900, 3540, 3640], ['Missing data', 'Why it is unavailable', 'How to enable it'], [
+  ['Real-user (field) Core Web Vitals', 'Google reports "No Data" — the site no longer receives enough traffic for Google to publish real-visitor performance measurements. This is a symptom of the Section 2 traffic collapse, not a configuration error.', 'This returns on its own once traffic recovers. Until then, the laboratory figures in Section 4 are the best available. Consider adding your own real-user monitoring.'],
   ['Page text, spelling, grammar, and copy review', 'Ahrefs blocks content-level access because the project is marked unverified.', 'Verify domain ownership for the "Bigly Sales" project in Ahrefs (it currently shows verified: false, owned by social@biglysales.com).'],
-  ['Google data for May–July 2026', 'Search Console data stops at April 2026 — three months missing.', 'Re-authorise the Search Console connection in Ahrefs. Also confirm the property is still verified in Search Console itself.'],
-  ['Live visual, mobile, form, and security testing', 'This audit environment was blocked by network policy from opening biglysales.com directly.', 'Run a live-browser pass separately, or re-run this audit from an environment with outbound web access.'],
+  ['Google Search Console data for May–July 2026', 'Search Console data stops at April 2026 — three months missing.', 'Re-authorise the Search Console connection in Ahrefs, and confirm the property is still verified in Search Console itself.'],
+  ['Form behaviour, visual layout, and full security review', 'This audit environment was blocked by network policy from opening biglysales.com directly. Lighthouse covered performance and accessibility, but cannot test whether a form actually submits.', 'Submit each key form manually and confirm the lead arrives. Section 9.3 (console errors) is the nearest available proxy in the meantime.'],
 ]));
 children.push(SPACER(160));
 children.push(callout(
@@ -609,7 +692,7 @@ children.push(callout(
 children.push(new Paragraph({ children: [new PageBreak()] }));
 
 // ---------- 10. ACTION PLAN ----------
-children.push(H1('10. Prioritised action plan'));
+children.push(H1('11. Prioritised action plan'));
 children.push(P('Ordered by impact against effort. The first block matters far more than everything after it.'));
 
 children.push(H2('Do this week — diagnose and stop the bleeding'));
@@ -633,31 +716,42 @@ children.push(table([700, 4340, 2520, 2520], ['#', 'Action', 'Effort', 'Why it m
 ], { centerFrom: 2 }));
 
 children.push(SPACER(200));
-children.push(H2('Next month — quality and resilience'));
+children.push(H2('Next month — speed, accessibility and resilience'));
 children.push(table([700, 4340, 2520, 2520], ['#', 'Action', 'Effort', 'Why it matters'], [
-  ['12', 'Investigate the 11–13 second server response on the 2 slow pages (Section 4.2).', { text: 'Host support', align: AlignmentType.CENTER }, 'Those pages are effectively unusable'],
-  ['13', 'Set a fallback Open Graph image in the SEO plugin (Section 7).', { text: '10 minutes', align: AlignmentType.CENTER }, 'Fixes 45 pages with one setting'],
-  ['14', 'Add internal links to /services/ and /resources/ from the main navigation (Section 3.5).', { text: '30 minutes', align: AlignmentType.CENTER }, 'Makes orphaned pages reachable'],
-  ['15', 'Manually verify the 8 dead external links and update or remove them (Section 8.1).', { text: '1 hour', align: AlignmentType.CENTER }, 'Some are false positives — check first'],
-  ['16', 'Enable PageSpeed, verify Ahrefs ownership, and reconnect Search Console (Section 9).', { text: '1 hour', align: AlignmentType.CENTER }, 'Closes the four blind spots in this audit'],
-  ['17', 'Review blog content quality across the ~200 articles, once Search Console confirms the cause.', { text: 'Ongoing', align: AlignmentType.CENTER }, 'Only if Section 2 points to content'],
+  ['12', 'Eliminate render-blocking CSS and JavaScript (Section 4.4).', { text: 'Developer, 3–4 hours', align: AlignmentType.CENTER }, { text: 'Recovers ~1 second on mobile — biggest speed win', bold: true }],
+  ['13', 'Fix the mobile layout shift causing CLS 0.11 (Section 4.5).', { text: '1–2 hours', align: AlignmentType.CENTER }, 'Brings mobile within Core Web Vitals threshold'],
+  ['14', 'Preload the mobile Largest Contentful Paint image with high fetch priority (Section 4.3).', { text: '30 minutes', align: AlignmentType.CENTER }, 'Targets the 4.7-second mobile render directly'],
+  ['15', 'Fix colour contrast, heading order and skip-link focus (Section 7.1).', { text: '2 hours', align: AlignmentType.CENTER }, 'Accessibility compliance; overlaps with item 10'],
+  ['16', 'Trim unused JavaScript and CSS, starting with the 407 KiB desktop bundle (Section 4.4).', { text: 'Developer, half day', align: AlignmentType.CENTER }, 'Reduces desktop blocking time of 320 ms'],
+  ['17', 'Set longer cache lifetimes on static assets (Section 4.4).', { text: '30 minutes', align: AlignmentType.CENTER }, 'Server config — quick and safe'],
+  ['18', 'Check the browser console for errors on the homepage (Section 9.3).', { text: '10 minutes', align: AlignmentType.CENTER }, 'May reveal a silently failing form or script'],
+  ['19', 'Investigate the 11–13 second server response on the 2 slow pages (Section 4.2).', { text: 'Host support', align: AlignmentType.CENTER }, 'Those pages are effectively unusable'],
+  ['20', 'Set a fallback Open Graph image in the SEO plugin (Section 8).', { text: '10 minutes', align: AlignmentType.CENTER }, 'Fixes 45 pages with one setting'],
+  ['21', 'Add internal links to /services/ and /resources/ from the main navigation (Section 3.5).', { text: '30 minutes', align: AlignmentType.CENTER }, 'Makes orphaned pages reachable'],
+  ['22', 'Manually verify the 8 dead external links and update or remove them (Section 9.1).', { text: '1 hour', align: AlignmentType.CENTER }, 'Some are false positives — check first'],
+  ['23', 'Manually submit each key form and confirm the lead arrives (Section 10).', { text: '30 minutes', align: AlignmentType.CENTER }, 'This audit could not test form delivery'],
+  ['24', 'Verify Ahrefs ownership and reconnect Search Console (Section 10).', { text: '1 hour', align: AlignmentType.CENTER }, 'Closes the remaining blind spots'],
+  ['25', 'Review blog content quality across the ~200 articles, once Search Console confirms the cause.', { text: 'Ongoing', align: AlignmentType.CENTER }, 'Only if Section 2 points to content'],
 ], { centerFrom: 2 }));
+children.push(SPACER(160));
+children.push(RP([['A note on sequencing: ', { bold: true }], ['items 12 to 17 improve page experience and conversion rate, but they will not by themselves recover the lost traffic. A fast, accessible page that Google is not indexing still receives no visitors. Complete the first block before investing developer time here.']]));
 
 children.push(SPACER(300));
 children.push(H2('Closing summary'));
-children.push(P('The site is well built. Speed is good, structured data is rich, content is substantial, there is no duplicate content, HTTPS is properly enforced, and the crawl health score of 92 out of 100 is genuinely respectable. The individual technical faults in this report are all small and fixable — most in under an hour.'));
+children.push(P('The site is well built. The server responds in 90 milliseconds, structured data is rich and valid, content is substantial, there is no duplicate content, HTTPS is properly enforced, Lighthouse scores it 100 out of 100 for SEO and 96 for best practices, and the crawl health score of 92 out of 100 is genuinely respectable. The individual faults in this report are all small and fixable — most in under an hour.'));
+children.push(P('Two real weaknesses sit alongside that: the mobile experience fails Core Web Vitals, with content taking 4.7 seconds to appear, and three accessibility faults exclude some visitors. Both deserve fixing and both are contained pieces of front-end work.'));
 children.push(RP([
   ['But none of that is the story. ', { bold: true }],
   ['The site has lost more than 99% of its Google visibility since January 2025, and the evidence points to pages being dropped from the index rather than outranked. The technical faults in Section 3 are real contributors and must be fixed — but they are not large enough on their own to explain a fall from 650,942 monthly impressions to 3,957.', {}],
 ]));
-children.push(P('That is why the first action matters more than the other sixteen combined: open Google Search Console, read the Manual Actions report and the page-level exclusion reasons, and confirm which of the three causes in Section 2.5 applies. Everything else follows from that answer.'));
+children.push(P('That is why the first action matters more than the other twenty-four combined: open Google Search Console, read the Manual Actions report and the page-level exclusion reasons, and confirm which of the three causes in Section 2.5 applies. A faster, more accessible site is worth having — but it earns nothing while Google is not showing it. Fix the indexation first, then make the pages excellent.'));
 
 children.push(SPACER(240));
 children.push(new Paragraph({
   spacing: { before: 200 },
   border: { top: { style: BorderStyle.SINGLE, size: 6, color: 'D1D5DB' } },
   children: [new TextRun({
-    text: 'Findings are drawn from the Ahrefs Site Audit crawl of 26 July 2026 (452 URLs), Ahrefs Site Explorer, and Google Search Console data through April 2026. Live browser testing was not possible; see Section 1 and Section 9 for the resulting limitations.',
+    text: 'Findings are drawn from the Ahrefs Site Audit crawl of 26 July 2026 (452 URLs), Ahrefs Site Explorer, Google Search Console data through April 2026, and Google PageSpeed Insights mobile and desktop tests of the homepage run on 31 July 2026. Live interaction testing was not possible; see Section 1 and Section 10 for the resulting limitations.',
     size: 17, italics: true, color: GREY, font: 'Calibri',
   })],
 }));
